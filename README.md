@@ -171,9 +171,13 @@ The Publish runtime renders maps as read-only interactive maps:
 - pan / zoom
 - marker rendering (including layers visibility)
 - base images + overlays + viewport frame
+- square and hex grid overlays, including per-grid visibility toggles
 - drawings and pattern overlays (baked SVGs)
-- swap pins (right click cycles the frame)
-- ruler / measurement (local, read-only)
+- swap pins, including colorized swap-pin palettes (right click cycles the frame)
+- text pins with their currently selected state, style, state link and tooltip
+- number pins with their currently stored value
+- dice pins with their currently selected dice frame
+- ruler / measurement, including optional hex-grid measurement
 - text layers
 
 Editing markers on Publish is not supported.

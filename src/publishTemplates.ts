@@ -28,18 +28,21 @@ export function buildPublishCssBlock(opts?: {
     ".zm-viewport-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center;pointer-events:none;user-select:none;-webkit-user-drag:none;}",
     "",
     ".zm-hud-layer{position:absolute;inset:0;pointer-events:none;z-index:60;}",
-	".zm-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}",
+		".zm-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}",
     ".zm-image{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;}",
     ".zm-overlays{position:absolute;left:0;top:0;pointer-events:none;z-index:5;}",
     ".zm-overlay-image{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none;}",
-    ".zm-markers{position:absolute;left:0;top:0;z-index:20;}",
-	".zm-hud-markers{position:absolute;inset:0;pointer-events:none;z-index:25;}",
-    ".zm-marker{position:absolute;transform-origin:0 0;cursor:pointer;user-select:none;touch-action:none;}",
+    ".zm-markers{position:absolute;left:0;top:0;z-index:20;pointer-events:none;}",
+		".zm-hud-markers{position:absolute;inset:0;pointer-events:none;z-index:25;}",
+    ".zm-marker{position:absolute;transform-origin:0 0;cursor:pointer;user-select:none;touch-action:none;pointer-events:auto;}",
     ".zm-hud-marker{position:absolute;transform-origin:0 0;pointer-events:auto;cursor:pointer;touch-action:none;user-select:none;z-index:30;}",
-	".zm-marker-inv{transform-origin:0 0;}",
+		".zm-marker-inv{transform-origin:0 0;}",
     ".zm-marker-anchor{transform-origin:0 0;}",
     ".zm-marker-icon{pointer-events:none;user-select:none;-webkit-user-drag:none;display:block;}",
-    "",
+    ".zm-color-swap-icon{display:block;pointer-events:none;transform-origin:50% 50%;mask-repeat:no-repeat;mask-position:center;mask-size:contain;-webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;}",
+    ".zm-text-pin{display:block;width:max-content;min-width:1px;box-sizing:border-box;border:1px solid transparent;border-radius:4px;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;user-select:none;pointer-events:auto;transform-origin:center center;}",
+    ".zm-number-pin{min-width:2ch;font-variant-numeric:tabular-nums;}",
+		"",
     "/* Always-visible marker label (tooltip caption) */",
     ".zm-marker-label{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;z-index:35;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.2;padding:2px 6px;border-radius:6px;background:var(--background-primary,#111);border:1px solid var(--background-modifier-border,#444);box-shadow:0 8px 24px rgba(0,0,0,0.35);}",
     ".zm-hidden{display:none!important;}",
@@ -50,7 +53,12 @@ export function buildPublishCssBlock(opts?: {
     ".zm-tooltip__title{font-weight:600;margin-bottom:6px;}",
     ".zm-tooltip__body{white-space:pre-wrap;}",
     "",
-    "/* Context menu */",
+    "/* Grid overlays */",
+    ".zm-mapgrid{position:absolute;left:0;top:0;pointer-events:none;z-index:8;}",
+    ".zm-mapgrid__svg{width:100%;height:100%;overflow:visible;}",
+    ".zm-mapgrid__path{fill:none;vector-effect:non-scaling-stroke;pointer-events:none;}",
+    "",
+		"/* Context menu */",
     ".zm-menu,.zm-submenu{position:fixed;z-index:10000;min-width:220px;max-width:340px;background:var(--background-primary,#111);border:1px solid var(--background-modifier-border,#444);border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,0.45);padding:4px;user-select:none;}",
     ".zm-submenu{z-index:10001;}",
     ".zm-menu__sep{height:1px;margin:4px;background:var(--background-modifier-border,#444);}",
@@ -71,7 +79,7 @@ export function buildPublishCssBlock(opts?: {
     "  --popover-width:min(var(--ttrpgtools-hover-popover-max-width,720px),92vw);",
     "  width:var(--popover-width)!important;",
     "  max-width:var(--popover-width)!important;",
-	"  max-height:92vh!important;",
+		"  max-height:92vh!important;",
     "  height:auto!important;",
     "  overflow:hidden!important;",
     "  display:flex!important;",
@@ -126,7 +134,7 @@ export function buildPublishCssBlock(opts?: {
     ".zm-draw__hit--link{cursor:pointer;}",
     ".zm-draw__label{font-size:12px;paint-order:stroke;stroke:var(--background-primary,#111);stroke-width:3px;}",
     ".zm-draw-hitboxes{position:absolute;left:0;top:0;z-index:11;pointer-events:none;}",
-    ".zm-draw-hitbox{position:absolute;pointer-events:auto;background:transparent;border:none;display:block;padding:0;margin:0;cursor:default;}",
+    ".zm-draw-hitbox{position:absolute;pointer-events:auto;background:transparent;border:none;display:block;padding:0;margin:0;cursor:help;}",
     ".zm-draw-hitbox--link{cursor:pointer;}",
     ".zm-draw-hitbox--circle{border-radius:50%;}",
 	"",
@@ -451,7 +459,17 @@ export function buildPublishJsBlock(
     "    if(t.startsWith('[[') && t.endsWith(']]')) return t.slice(2,-2).trim();",
     "    return t;",
     "  }",
-    "",
+    "  function parseInternalLink(raw){",
+    "    var value=stripWikiBrackets(raw);",
+    "    var pipe=value.indexOf('|');",
+    "    var target=(pipe>=0 ? value.slice(0,pipe) : value).trim();",
+    "    var alias=(pipe>=0 ? value.slice(pipe+1).trim() : '');",
+    "    var hash=target.indexOf('#');",
+    "    var path=(hash>=0 ? target.slice(0,hash) : target).trim();",
+    "    var anchor=(hash>=0 ? target.slice(hash+1).trim() : '');",
+    "    return { path:path, anchor:anchor, alias:alias, target:target };",
+    "  }",
+		"",
     "  function stripMdExt(p){",
     "    var s = String(p||'');",
     "    return s.toLowerCase().endsWith('.md') ? s.slice(0, -3) : s;",
@@ -459,10 +477,9 @@ export function buildPublishJsBlock(
     "",
     "  function resolveNoteHref(link){",
     "    // NOTE ROUTES in Publish use normal URL encoding (%20), not '+' like some assets.",
-    "    var t = stripWikiBrackets(link);",
-    "    var parts = t.split('#');",
-    "    var path = (parts[0] || '').trim();",
-    "    var frag = parts.length > 1 ? parts.slice(1).join('#') : '';",
+    "    var parsed=parseInternalLink(link);",
+    "    var path=parsed.path;",
+    "    var frag=parsed.anchor;",
     "    path = path.replace(/\\\\/g,'/');",
     "    path = path.replace(/^\\/+/, '');",
     "    path = path.replace(/\\/{2,}/g,'/');",
@@ -473,7 +490,14 @@ export function buildPublishJsBlock(
     "    return href;",
     "  }",
     "",
-    "  function fetchTextCached(url){",
+    "  function markerLabelFromLink(link){",
+    "    var parsed=parseInternalLink(link);",
+    "    if(parsed.alias) return parsed.alias;",
+    "    var path=stripMdExt(parsed.path || '');",
+    "    return path.split('/').pop() || '';",
+    "  }",
+    "",
+		"  function fetchTextCached(url){",
     "    if(STATE.textCache.has(url)) return STATE.textCache.get(url);",
     "    var p = fetch(url, { credentials: 'include' }).then(function(r){",
     "      if(!r.ok) throw new Error('HTTP '+r.status+' '+r.statusText);",
@@ -824,17 +848,17 @@ export function buildPublishJsBlock(
     "  function PublishMap(host, cfg, data, library){",
     "    this.host=host; this.cfg=cfg; this.data=data||{}; this.library=library||{};",
     "    this.isMobile=false; this.responsiveEffective=false;",	
-	"    this.canvasImgCache = Object.create(null);",
+		"    this.canvasImgCache = Object.create(null);",
     "    this.imgW=0; this.imgH=0; this.vw=0; this.vh=0;",
     "    this.scale=1; this.tx=0; this.ty=0;",
     "    this.dragging=false; this.lastX=0; this.lastY=0;",
     "    this.measuring=false; this.measurePts=[]; this.measurePreview=null;",
     "    this.menu=null; this.tooltip=null; this.tooltipTimer=0;",
-	"    this.toastEl=null; this.toastTimer=0;",
-	"    this.textRasterFailed=false;",
+		"    this.toastEl=null; this.toastTimer=0;",
+		"    this.textRasterFailed=false;",
     "    this.baseImg=null; this.baseCanvas=null; this.baseCtx=null;",
     "    this.frameLayerEl=null; this.frameImgEl=null; this.frameNaturalW=0; this.frameNaturalH=0;",
-	"	 this.hudLayerEl=null;",
+		"	 	 this.hudLayerEl=null;",
     "    this.drawEl=null; this.drawHitboxesEl=null; this.drawSvg=null; this.drawDefs=null; this.drawLayer=null;",
     "    this.textEl=null; this.textSvg=null; this.textLayer=null;",
     "    this.hudMarkersEl=null;",
@@ -952,7 +976,16 @@ export function buildPublishJsBlock(
     "    self.overlaysEl.className='zm-overlays';",
     "    self.worldEl.appendChild(self.overlaysEl);",
     "",
-    "    self.markersEl=document.createElement('div');",
+    "    self.gridEl=document.createElement('div');",
+    "    self.gridEl.className='zm-mapgrid';",
+    "    self.worldEl.appendChild(self.gridEl);",
+    "    self.gridSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');",
+    "    self.gridSvg.setAttribute('class','zm-mapgrid__svg');",
+    "    self.gridEl.appendChild(self.gridSvg);",
+    "    self.gridLayer=document.createElementNS('http://www.w3.org/2000/svg','g');",
+    "    self.gridSvg.appendChild(self.gridLayer);",
+    "",
+		"    self.markersEl=document.createElement('div');",
     "    self.markersEl.className='zm-markers';",
     "    self.worldEl.appendChild(self.markersEl);",
     "",
@@ -1025,7 +1058,7 @@ export function buildPublishJsBlock(
     "      if(tgt && tgt.closest && tgt.closest('.zm-marker')) return;",
     "      if(tgt && tgt.closest && (tgt.closest('.zm-menu') || tgt.closest('.zm-submenu'))) return;",
     "      if(self.measuring){ self.addMeasurePointFromEvent(e); return; }",
-	"      if(self.responsiveEffective) return;",
+		"      if(self.responsiveEffective) return;",
     "      self.dragging=true; self.lastX=e.clientX; self.lastY=e.clientY;",
     "      self.viewportEl.setPointerCapture(e.pointerId);",
     "    });",
@@ -1058,7 +1091,7 @@ export function buildPublishJsBlock(
     "      self.applyViewportInset();",
     "      return self.loadBase(self.getActiveBasePath());",
     "    }).then(function(){",
-	"      self.applyBoundBaseVisibility();",
+		"      self.applyBoundBaseVisibility();",
     "      self.applySizes();",
     "      if(self.responsiveEffective){",
     "        self.fitToView();",
@@ -1068,6 +1101,7 @@ export function buildPublishJsBlock(
     "      self.updateHudPinsForResize(self.viewportEl.getBoundingClientRect());",
     "      self.renderOverlays();",
     "      self.renderMarkers();",
+		"      self.renderGrids();",
     "      self.renderDrawings();",
     "      self.renderTextLayers();",
     "      self.renderCanvas();",
@@ -1222,13 +1256,13 @@ export function buildPublishJsBlock(
     "    var w=rect.width||1, h=rect.height||1;",
     "    var ins=this.computeViewportInsetsPx(w,h);",
     "    this.viewportEl.style.inset = ins.t+'px '+ins.r+'px '+ins.b+'px '+ins.l+'px';",
-	"	 if(this.hudLayerEl){",
-	"	   this.hudLayerEl.style.inset = ins.t+'px '+ins.r+'px '+ins.b+'px '+ins.l+'px';",
-	"	  }",
+		"	 if(this.hudLayerEl){",
+		"	   this.hudLayerEl.style.inset = ins.t+'px '+ins.r+'px '+ins.b+'px '+ins.l+'px';",
+		"	  }",
     "  };",
     "",
     "  PublishMap.prototype.loadBase=function(path){",
-	"    var self=this;",
+		"    var self=this;",
     "    var url=resolveAssetUrl(path, false);",
     "    var urlAlt=resolveAssetUrl(path, true);",
     "    var triedAlt=false;",
@@ -1269,11 +1303,12 @@ export function buildPublishJsBlock(
     "    if(!self.data) self.data={};",
     "    self.data.activeBase = path;",
     "    return self.loadBase(path).then(function(){",
-	"      self.applyBoundBaseVisibility();",
+		"      self.applyBoundBaseVisibility();",
     "      self.applySizes();",
     "      self.fitToView();",
     "      self.renderOverlays();",
     "      self.renderMarkers();",
+		"      self.renderGrids();",
     "      self.renderDrawings();",
     "      self.renderTextLayers();",
     "      self.renderCanvas();",
@@ -1288,6 +1323,7 @@ export function buildPublishJsBlock(
     "    this.markersEl.style.height=this.imgH+'px';",
     "    this.overlaysEl.style.width=this.imgW+'px';",
     "    this.overlaysEl.style.height=this.imgH+'px';",
+		"    if(this.gridEl){ this.gridEl.style.width=this.imgW+'px'; this.gridEl.style.height=this.imgH+'px'; }",
     "    this.measureEl.style.width=this.imgW+'px';",
     "    this.measureEl.style.height=this.imgH+'px';",
     "    if(this.drawEl){ this.drawEl.style.width=this.imgW+'px'; this.drawEl.style.height=this.imgH+'px'; }",
@@ -1335,6 +1371,7 @@ export function buildPublishJsBlock(
     "    }",
     "    this.updateHudPinsForResize(r);",
     "    this.renderMarkers();",
+		"    this.renderGrids();",
     "    this.renderDrawings();",
     "    this.renderTextLayers();",
     "    this.renderCanvas();",
@@ -1573,6 +1610,323 @@ export function buildPublishJsBlock(
     "    }",
     "    return { total: total, details: parts.join(' + ') };",
     "  }",
+		
+    String.raw`
+  PublishMap.prototype.findTextPinPresetById=function(id){
+    var cols=(this.library && Array.isArray(this.library.baseCollections))
+      ? this.library.baseCollections : [];
+    for(var i=0;i<cols.length;i++){
+      var inc=cols[i] && cols[i].include;
+      var list=inc && Array.isArray(inc.textPins) ? inc.textPins : [];
+      for(var j=0;j<list.length;j++){
+        if(list[j] && list[j].id===id) return list[j];
+      }
+    }
+    return null;
+  };
+
+  PublishMap.prototype.findNumberPinPresetById=function(id){
+    var cols=(this.library && Array.isArray(this.library.baseCollections))
+      ? this.library.baseCollections : [];
+    for(var i=0;i<cols.length;i++){
+      var inc=cols[i] && cols[i].include;
+      var list=inc && Array.isArray(inc.numberPins) ? inc.numberPins : [];
+      for(var j=0;j<list.length;j++){
+        if(list[j] && list[j].id===id) return list[j];
+      }
+    }
+    return null;
+  };
+
+  PublishMap.prototype.getTextPinStateForMarker=function(marker){
+    if(!marker || marker.type!=='text' || !marker.textPinKey) return null;
+    var preset=this.findTextPinPresetById(marker.textPinKey);
+    if(!preset || !Array.isArray(preset.states) || !preset.states.length) return null;
+
+    var wanted=String(marker.textPinStateId||'').trim();
+    var state=null;
+    for(var i=0;i<preset.states.length;i++){
+      if(preset.states[i] && preset.states[i].id===wanted){
+        state=preset.states[i];
+        break;
+      }
+    }
+    return { preset:preset, state:(state || preset.states[0]) };
+  };
+
+  PublishMap.prototype.getTextPinGroupColor=function(preset,state){
+    if(!preset || !state) return '';
+    var groupName=String(state.group||'').trim();
+    if(!groupName || !Array.isArray(preset.stateGroups)) return '';
+    for(var i=0;i<preset.stateGroups.length;i++){
+      var group=preset.stateGroups[i];
+      if(group && String(group.name||'').trim()===groupName){
+        return String(group.color||'').trim();
+      }
+    }
+    return '';
+  };
+
+  PublishMap.prototype.getEffectiveMarkerLink=function(marker){
+    if(!marker) return '';
+    if(marker.type==='swap') return this.getSwapEffectiveLink(marker);
+    if(marker.type==='text'){
+      var resolved=this.getTextPinStateForMarker(marker);
+      var stateLink=resolved && resolved.state ? String(resolved.state.link||'').trim() : '';
+      return stateLink || String(marker.link||'').trim();
+    }
+    return String(marker.link||'').trim();
+  };
+
+  PublishMap.prototype.getEffectiveMarkerTooltip=function(marker){
+    if(!marker) return '';
+    if(marker.type==='text'){
+      var resolved=this.getTextPinStateForMarker(marker);
+      var stateTip=resolved && resolved.state ? String(resolved.state.tooltip||'').trim() : '';
+      return stateTip || String(marker.tooltip||'').trim();
+    }
+    return String(marker.tooltip||'').trim();
+  };
+
+  PublishMap.prototype.getDiceFrameForMarker=function(marker){
+    var fallback={
+      iconKey:String(marker && marker.iconKey || ''),
+      rolls:(marker && Array.isArray(marker.diceRolls) && marker.diceRolls.length)
+        ? marker.diceRolls : [{count:1,sides:20}]
+    };
+    var frames=(marker && Array.isArray(marker.diceFrames))
+      ? marker.diceFrames.filter(function(frame){ return !!frame; }) : [];
+    if(!frames.length) return { frame:fallback, index:0, count:1 };
+    var raw=(typeof marker.diceIndex==='number') ? marker.diceIndex : 0;
+    var index=((raw%frames.length)+frames.length)%frames.length;
+    var frame=frames[index] || fallback;
+    if(!Array.isArray(frame.rolls) || !frame.rolls.length){
+      frame={ iconKey:frame.iconKey, rolls:[{count:1,sides:20}] };
+    }
+    return { frame:frame, index:index, count:frames.length };
+  };
+
+  PublishMap.prototype.diceFormula=function(rolls){
+    var out=[];
+    var list=Array.isArray(rolls) ? rolls : [];
+    for(var i=0;i<list.length;i++){
+      var roll=list[i] || {};
+      var count=Math.round(Number(roll.count||1));
+      var sides=Math.round(Number(roll.sides||20));
+      if(count>0 && sides>1) out.push(count+'d'+sides);
+    }
+    return out.length ? out.join(' + ') : '1d20';
+  };
+
+  PublishMap.prototype.advanceDicePin=function(marker){
+    if(!marker || !Array.isArray(marker.diceFrames) || marker.diceFrames.length<2) return;
+    var current=this.getDiceFrameForMarker(marker);
+    marker.diceIndex=(current.index+1)%current.count;
+  };
+
+  PublishMap.prototype.formatNumberPinValue=function(value){
+    var n=Number(value);
+    if(!isFinite(n)) return '0';
+    return Math.abs(n-Math.round(n))<0.000001
+      ? String(Math.round(n))
+      : String(Math.round(n*100)/100);
+  };
+
+  PublishMap.prototype.getIconShadowFilter=function(profile){
+    if(!profile || profile.shadowEnabled!==true) return '';
+    var color=String(profile.shadowColor||'#000000').trim() || '#000000';
+    var x=numOr(profile.shadowOffsetXPx,2);
+    var y=numOr(profile.shadowOffsetYPx,2);
+    var blur=Math.max(0,numOr(profile.shadowBlurPx,6));
+    return 'drop-shadow('+x+'px '+y+'px '+blur+'px '+color+')';
+  };
+
+  PublishMap.prototype.buildSquareGridPath=function(spacing,anchorX,anchorY){
+    var step=Math.max(2,spacing);
+    var d='';
+    var startX=anchorX+Math.floor((0-anchorX)/step)*step;
+    for(var x=startX;x<=this.imgW;x+=step) d+='M '+x+' 0 L '+x+' '+this.imgH+' ';
+    var startY=anchorY+Math.floor((0-anchorY)/step)*step;
+    for(var y=startY;y<=this.imgH;y+=step) d+='M 0 '+y+' L '+this.imgW+' '+y+' ';
+    return d.trim();
+  };
+
+  PublishMap.prototype.buildHexGridPath=function(spacing,anchorX,anchorY){
+    var width=Math.max(8,spacing);
+    var radius=width/2;
+    var hexHeight=Math.sqrt(3)*radius;
+    var dx=1.5*radius;
+    var dy=hexHeight;
+    var d='';
+    var startCol=Math.floor((0-anchorX)/dx)-3;
+    var endCol=Math.ceil((this.imgW-anchorX)/dx)+3;
+    for(var col=startCol;col<=endCol;col++){
+      var cx=anchorX+col*dx;
+      var parity=((col%2)+2)%2;
+      var baseCy=anchorY+(parity?dy/2:0);
+      var startRow=Math.floor((0-baseCy)/dy)-3;
+      var endRow=Math.ceil((this.imgH-baseCy)/dy)+3;
+      for(var row=startRow;row<=endRow;row++){
+        var cy=baseCy+row*dy;
+        if(cx+radius<0 || cx-radius>this.imgW || cy+hexHeight/2<0 || cy-hexHeight/2>this.imgH) continue;
+        var pts=[
+          [cx+radius,cy],[cx+radius/2,cy-hexHeight/2],
+          [cx-radius/2,cy-hexHeight/2],[cx-radius,cy],
+          [cx-radius/2,cy+hexHeight/2],[cx+radius/2,cy+hexHeight/2]
+        ];
+        d+='M '+pts[0][0]+' '+pts[0][1]+' L '+pts[1][0]+' '+pts[1][1]+
+          ' L '+pts[2][0]+' '+pts[2][1]+' L '+pts[3][0]+' '+pts[3][1]+
+          ' L '+pts[4][0]+' '+pts[4][1]+' L '+pts[5][0]+' '+pts[5][1]+' Z ';
+      }
+    }
+    return d.trim();
+  };
+
+  PublishMap.prototype.renderGrids=function(){
+    if(!this.gridSvg || !this.gridLayer) return;
+    this.gridSvg.setAttribute('width',String(this.imgW));
+    this.gridSvg.setAttribute('height',String(this.imgH));
+    this.gridLayer.innerHTML='';
+    var grids=(this.data && Array.isArray(this.data.grids)) ? this.data.grids : [];
+    var activeBase=this.getActiveBasePath();
+    for(var i=0;i<grids.length;i++){
+      var grid=grids[i];
+      if(!grid || grid.visible===false) continue;
+      if(grid.playerScreen==='gm-only') continue;
+      if(grid.boundBase && String(grid.boundBase).trim()!==String(activeBase||'').trim()) continue;
+      var spacing=Math.max(2,numOr(grid.spacing,64));
+      var anchorX=numOr(grid.offsetX,0);
+      var anchorY=numOr(grid.offsetY,0);
+      var d=(grid.shape==='hex')
+        ? this.buildHexGridPath(spacing,anchorX,anchorY)
+        : this.buildSquareGridPath(spacing,anchorX,anchorY);
+      if(!d) continue;
+      var path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('class','zm-mapgrid__path');
+      path.setAttribute('d',d);
+      path.setAttribute('stroke',String(grid.color||'#ffffff').trim() || '#ffffff');
+      path.setAttribute('stroke-width',String(Math.max(0.25,numOr(grid.width,1))));
+      path.setAttribute('stroke-opacity',String(clamp(numOr(grid.opacity,0.5),0,1)));
+      this.gridLayer.appendChild(path);
+    }
+  };
+
+  PublishMap.prototype.getActiveHexMeasureGrid=function(){
+    var measurement=this.data && this.data.measurement;
+    var wanted=measurement && measurement.gridId;
+    if(!wanted) return null;
+    var grids=(this.data && Array.isArray(this.data.grids)) ? this.data.grids : [];
+    var activeBase=this.getActiveBasePath();
+    for(var i=0;i<grids.length;i++){
+      var grid=grids[i];
+      if(!grid || grid.id!==wanted || grid.shape!=='hex' || grid.measureHexDistanceEnabled!==true) continue;
+      if(grid.boundBase && String(grid.boundBase).trim()!==String(activeBase||'').trim()) return null;
+      return grid;
+    }
+    return null;
+  };
+
+  PublishMap.prototype.gridHexCellAtPoint=function(grid,point){
+    var hexWidth=Math.max(8,numOr(grid.spacing,64));
+    var radius=hexWidth/2;
+    var colStep=1.5*radius;
+    var rowStep=Math.sqrt(3)*radius;
+    var anchorX=numOr(grid.offsetX,0);
+    var anchorY=numOr(grid.offsetY,0);
+    var px=point.x*this.imgW;
+    var py=point.y*this.imgH;
+    var estimate=Math.round((px-anchorX)/colStep);
+    var best=null;
+    function parity(n){ return ((n%2)+2)%2; }
+    for(var col=estimate-2;col<=estimate+2;col++){
+      var baseY=anchorY+(parity(col)?rowStep/2:0);
+      var estRow=Math.round((py-baseY)/rowStep);
+      for(var row=estRow-2;row<=estRow+2;row++){
+        var x=anchorX+col*colStep;
+        var y=baseY+row*rowStep;
+        var d2=(px-x)*(px-x)+(py-y)*(py-y);
+        if(!best || d2<best.d2) best={col:col,row:row,x:x,y:y,d2:d2};
+      }
+    }
+    return best || {col:0,row:0,x:anchorX,y:anchorY};
+  };
+
+  PublishMap.prototype.gridHexCellToPoint=function(cell){
+    return {
+      x:clamp(cell.x/this.imgW,0,1),
+      y:clamp(cell.y/this.imgH,0,1)
+    };
+  };
+
+  PublishMap.prototype.gridHexDistance=function(a,b){
+    function parity(n){ return ((n%2)+2)%2; }
+    function cube(cell){
+      var x=cell.col;
+      var z=cell.row-(cell.col-parity(cell.col))/2;
+      return {x:x,y:-x-z,z:z};
+    }
+    var ca=cube(a), cb=cube(b);
+    return Math.max(Math.abs(ca.x-cb.x),Math.abs(ca.y-cb.y),Math.abs(ca.z-cb.z));
+  };
+
+  PublishMap.prototype.snapMeasurePointToGrid=function(point){
+    var grid=this.getActiveHexMeasureGrid();
+    return grid ? this.gridHexCellToPoint(this.gridHexCellAtPoint(grid,point)) : point;
+  };
+
+  PublishMap.prototype.computeHexMeasureSegments=function(includePreview){
+    var grid=this.getActiveHexMeasureGrid();
+    if(!grid) return null;
+    var pts=this.measurePts.slice();
+    if(includePreview && this.measurePreview) pts.push(this.measurePreview);
+    if(pts.length<2) return null;
+    var hexes=[];
+    for(var i=1;i<pts.length;i++){
+      hexes.push(this.gridHexDistance(
+        this.gridHexCellAtPoint(grid,pts[i-1]),
+        this.gridHexCellAtPoint(grid,pts[i])
+      ));
+    }
+    return {grid:grid,hexes:hexes};
+  };
+
+  PublishMap.prototype.hexMeasureDistanceToMeters=function(grid,hexes){
+    var perHex=numOr(grid.measureHexDistance,1);
+    if(!(perHex>0)) return null;
+    var value=hexes*perHex;
+    var unit=grid.measureHexUnit || 'mi';
+    if(unit==='m') return value;
+    if(unit==='km') return value*1000;
+    if(unit==='mi') return value*1609.344;
+    if(unit==='ft') return value*0.3048;
+    if(unit==='custom'){
+      var id=String(grid.measureHexCustomUnitId||'');
+      var defs=this.getActiveCustomUnits();
+      for(var i=0;i<defs.length;i++){
+        if(defs[i] && defs[i].id===id && isNum(defs[i].metersPerUnit) && defs[i].metersPerUnit>0){
+          return value*defs[i].metersPerUnit;
+        }
+      }
+    }
+    return null;
+  };
+
+  PublishMap.prototype.formatHexMeasureDistance=function(grid,hexes){
+    var perHex=numOr(grid.measureHexDistance,1);
+    var value=Math.round(hexes*perHex*100)/100;
+    var unit=grid.measureHexUnit || 'mi';
+    if(unit==='custom'){
+      var defs=this.getActiveCustomUnits();
+      for(var i=0;i<defs.length;i++){
+        if(defs[i] && defs[i].id===grid.measureHexCustomUnitId){
+          unit=String(defs[i].abbreviation || defs[i].name || 'u');
+          break;
+        }
+      }
+    }
+    return hexes+' '+(hexes===1?'hex':'hexes')+' · '+value+' '+unit;
+  };
+`,
 
     "  PublishMap.prototype.renderMarkers=function(){",
     "    var self=this;",
@@ -1581,10 +1935,10 @@ export function buildPublishJsBlock(
     "    var markers = Array.isArray(self.data.markers) ? self.data.markers : [];",
     "",
     "    var visible = new Set();",
-	"    var activeBase = self.getActiveBasePath();",
+	  "    var activeBase = self.getActiveBasePath();",
     "    for(var i=0;i<layers.length;i++){",
     "      var l=layers[i];",
-	"      if(l && l.boundBase && String(l.boundBase).trim() && String(l.boundBase).trim()!==String(activeBase||'').trim()) continue;",
+	  "      if(l && l.boundBase && String(l.boundBase).trim() && String(l.boundBase).trim()!==String(activeBase||'').trim()) continue;",
     "      if(l && l.visible!==false && !isHiddenLayerName(l.name||'')) visible.add(l.id);",
     "    }",
     "",
@@ -1623,9 +1977,8 @@ export function buildPublishJsBlock(
     "      host.addEventListener('pointerdown', function(ev){ ev.stopPropagation(); });",
 
     "      // Determine effective link (swap pins can override per-frame)",
-    "      var link = '';",
-    "      if(m.type === 'swap'){ link = self.getSwapEffectiveLink(m); }",
-    "      else link = (m.link||'').trim();",
+    "      var link=self.getEffectiveMarkerLink(m);",
+    "      var tooltip=self.getEffectiveMarkerTooltip(m);",
 
     "      // Page preview on Publish: use a real <a class=\"internal-link\">",
     "      var clickTarget = host;",
@@ -1647,13 +2000,48 @@ export function buildPublishJsBlock(
     "        if(typeof m.maxZoom==='number') host.dataset.maxz = String(m.maxZoom);",
     "      }",
     "",
-    "      var tooltip = (m.tooltip||'').trim();",
-    "      if(tooltip){",
-    "        host.title = tooltip;",
-    "      }",
-    "",
     "      // render icon",
-    "      if(m.type === 'sticker'){",
+    "      if(tooltip){ host.title=tooltip; }",
+    "      if(m.type === 'text' || m.type === 'number'){",
+    "        var textPreset=null;",
+    "        var textState=null;",
+    "        var numberPreset=null;",
+    "        if(m.type==='text'){",
+    "          var textResolved=self.getTextPinStateForMarker(m);",
+    "          textPreset=textResolved && textResolved.preset;",
+    "          textState=textResolved && textResolved.state;",
+    "        }else if(m.numberPinKey){",
+    "          numberPreset=self.findNumberPinPresetById(m.numberPinKey);",
+    "        }",
+    "        var pinPreset=textPreset || numberPreset;",
+    "        var style=(pinPreset && pinPreset.style) ? pinPreset.style : {};",
+    "        var scaleLike=(m.scaleLikeSticker===true);",
+    "        var parent=clickTarget;",
+    "        if(!isHud && !scaleLike){",
+    "          parent=document.createElement('div');",
+    "          parent.className='zm-marker-inv';",
+    "          parent.style.transform='scale('+(1/self.scale)+')';",
+    "          clickTarget.appendChild(parent);",
+    "        }",
+    "        var textPin=document.createElement('div');",
+    "        textPin.className=(m.type==='number') ? 'zm-text-pin zm-number-pin' : 'zm-text-pin';",
+    "        var stateText=(m.type==='number')",
+    "          ? self.formatNumberPinValue(m.numberPinValue!=null ? m.numberPinValue : (numberPreset ? numberPreset.initialValue : 0))",
+    "          : (textState ? String(textState.text||'') : '(Missing text-pin preset)');",
+    "        textPin.textContent=stateText;",
+    "        textPin.style.fontFamily=String(style.fontFamily||'var(--font-text)').trim() || 'var(--font-text)';",
+    "        textPin.style.fontSize=(numOr(style.fontSize,14))+'px';",
+    "        textPin.style.color=self.getTextPinGroupColor(textPreset,textState) || String(style.color||'var(--text-normal)').trim() || 'var(--text-normal)';",
+    "        textPin.style.fontWeight=String(style.fontWeight||'400').trim() || '400';",
+    "        textPin.style.fontStyle=(style.italic===true ? 'italic' : 'normal');",
+    "        textPin.style.backgroundColor=String(style.backgroundColor||'transparent').trim() || 'transparent';",
+    "        textPin.style.borderColor=String(style.borderColor||'transparent').trim() || 'transparent';",
+    "        textPin.style.textAlign=(style.textAlign==='center' || style.textAlign==='right') ? style.textAlign : 'left';",
+    "        textPin.style.padding=Math.max(0,numOr(style.paddingY,2))+'px '+Math.max(0,numOr(style.paddingX,4))+'px';",
+    "        var anchorX=(style.anchorX==='center' || style.anchorX==='right') ? style.anchorX : 'left';",
+    "        textPin.style.transform=(anchorX==='center') ? 'translate(-50%,-50%)' : (anchorX==='right' ? 'translate(-100%,-50%)' : 'translate(0,-50%)');",
+    "        parent.appendChild(textPin);",
+    "      }else if(m.type === 'sticker'){",
     "        var size = Math.max(1, Math.round(m.stickerSize || 64));",
     "        var anch = document.createElement('div');",
     "        anch.className='zm-marker-anchor';",
@@ -1666,29 +2054,54 @@ export function buildPublishJsBlock(
     "        clickTarget.appendChild(anch);",
     "      }else{",
     "        var effectiveKey = m.iconKey;",
+		"        var colorizedSwap=false;",
     "        if(m.type === 'swap'){",
     "          var fr = self.getSwapFrameForMarker(m);",
     "          if(fr && fr.iconKey) effectiveKey = fr.iconKey;",
+    "          var swapPreset=m.swapKey ? self.findSwapPresetById(m.swapKey) : null;",
+    "          colorizedSwap=!!(swapPreset && swapPreset.colorize===true && String(m.swapColor||'').trim());",
+    "        }",
+    "        if(m.type === 'dice'){",
+    "          var diceFrame=self.getDiceFrameForMarker(m).frame;",
+    "          if(diceFrame && diceFrame.iconKey) effectiveKey=diceFrame.iconKey;",
     "        }",
     "        var prof = self.getIconProfile(effectiveKey);",
     "        var src0 = (prof.pathOrDataUrl || '');",
     "        var mc = (m.iconColor!=null) ? String(m.iconColor).trim() : '';",
     "        if(mc && isSvgDataUrl(src0)) src0 = getTintedSvgDataUrl(src0, mc);",
     "        var imgUrl = resolveAssetUrl(src0, false);",
+		"        var shadowFilter=self.getIconShadowFilter(prof);",
     "        var pinSize = self.getMarkerIconSize(m, effectiveKey, (prof.size||24));",
-	"        var isScaleLike = (m.scaleLikeSticker===true);",
+		"        var isScaleLike = (m.scaleLikeSticker===true);",
+    "        function appendIcon(parent){",
+    "          if(colorizedSwap){",
+    "            var visual=document.createElement('div');",
+    "            visual.className='zm-marker-icon zm-color-swap-icon';",
+    "            visual.style.width=pinSize+'px';",
+    "            visual.style.height=pinSize+'px';",
+    "            visual.style.backgroundColor=String(m.swapColor||'').trim();",
+    "            visual.style.maskImage='url('+JSON.stringify(imgUrl)+')';",
+    "            visual.style.webkitMaskImage='url('+JSON.stringify(imgUrl)+')';",
+    "            if(prof.rotationDeg) visual.style.transform='rotate('+prof.rotationDeg+'deg)';",
+    "            if(shadowFilter) visual.style.filter=shadowFilter;",
+    "            parent.appendChild(visual);",
+    "            return;",
+    "          }",
+    "          var image=document.createElement('img');",
+    "          image.className='zm-marker-icon';",
+    "          image.src=imgUrl;",
+    "          image.style.width=pinSize+'px';",
+    "          if(prof.rotationDeg) image.style.transform='rotate('+prof.rotationDeg+'deg)';",
+    "          if(shadowFilter) image.style.filter=shadowFilter;",
+    "          parent.appendChild(image);",
+    "        }",
     "        var anch2;",
     "        var inv=null;",
     "        if(isHud || isScaleLike){",
     "          anch2 = document.createElement('div');",
     "          anch2.className='zm-marker-anchor';",
     "          anch2.style.transform='translate(' + (- (prof.anchorX||0)) + 'px,' + (- (prof.anchorY||0)) + 'px)';",
-    "          var img2 = document.createElement('img');",
-    "          img2.className='zm-marker-icon';",
-    "          img2.src = imgUrl;",
-    "          img2.style.width = pinSize + 'px';",
-    "          if(prof.rotationDeg) img2.style.transform='rotate(' + prof.rotationDeg + 'deg)';",
-    "          anch2.appendChild(img2);",
+    "          appendIcon(anch2);",
     "          clickTarget.appendChild(anch2);",
     "        }else{",
     "          inv = document.createElement('div');",
@@ -1697,18 +2110,14 @@ export function buildPublishJsBlock(
     "          anch2 = document.createElement('div');",
     "          anch2.className='zm-marker-anchor';",
     "          anch2.style.transform='translate(' + (- (prof.anchorX||0)) + 'px,' + (- (prof.anchorY||0)) + 'px)';",
-    "          var img3 = document.createElement('img');",
-    "          img3.className='zm-marker-icon';",
-    "          img3.src = imgUrl;",
-    "          img3.style.width = pinSize + 'px';",
-    "          if(prof.rotationDeg) img3.style.transform='rotate(' + prof.rotationDeg + 'deg)';",
-    "          anch2.appendChild(img3);",
+    "          appendIcon(anch2);",
     "          inv.appendChild(anch2);",
     "          clickTarget.appendChild(inv);",
     "        }",
     "",
     "        // Always-visible tooltip label (caption)",
-    "        if(m.tooltipLabelAlways===true && typeof m.tooltip==='string' && m.tooltip.trim()){",
+    "        var markerCaption=(typeof m.tooltip==='string' && m.tooltip.trim()) ? m.tooltip.trim() : markerLabelFromLink(link);",
+    "        if(m.tooltipLabelAlways===true && markerCaption){",
     "          var pos = (m.tooltipLabelPosition==='above') ? 'above' : 'below';",
     "          var gap = 6;",
     "          var offX = numOr(m.tooltipLabelOffsetX, 0);",
@@ -1719,7 +2128,7 @@ export function buildPublishJsBlock(
     "          var parent = (isHud || isScaleLike) ? host : (inv || host);",
     "          var lbl = document.createElement('div');",
     "          lbl.className='zm-marker-label';",
-    "          lbl.textContent=m.tooltip.trim();",
+    "          lbl.textContent=markerCaption;",
     "          lbl.style.left = xOff + 'px';",
     "          lbl.style.top = yOff + 'px';",
     "          lbl.style.transform = (pos==='above') ? 'translate(-50%, -100%)' : 'translate(-50%, 0)';",
@@ -1765,9 +2174,18 @@ export function buildPublishJsBlock(
     "          host.addEventListener('click', function(ev){",
     "            ev.preventDefault();",
     "            ev.stopPropagation();",
-    "            var res=rollDiceSpecs(marker.diceRolls);",
-    "            self.showToast('Roll: ' + (marker.tooltip||'') + '\\n' + res.details + '\\nTotal: ' + res.total);",
+    "            var current=self.getDiceFrameForMarker(marker);",
+    "            var formula=self.diceFormula(current.frame.rolls);",
+    "            var res=rollDiceSpecs(current.frame.rolls);",
+    "            self.showToast('Roll: ' + formula + '\\n' + res.details + '\\nTotal: ' + res.total);",
     "            host.title = 'Total: ' + res.total;",
+    "          });",
+    "          host.addEventListener('contextmenu', function(ev){",
+    "            if(!Array.isArray(marker.diceFrames) || marker.diceFrames.length<2) return;",
+    "            ev.preventDefault();",
+    "            ev.stopPropagation();",
+    "            self.advanceDicePin(marker);",
+    "            self.renderMarkers();",
     "          });",
     "        })(m);",
     "      }",
@@ -1781,7 +2199,7 @@ export function buildPublishJsBlock(
     "  PublishMap.prototype.renderOverlays=function(){",
     "    // v0.2: if markers data includes overlays, use them; else none.",
     "    var arr = this.getOverlaysNormalized();",
-	"    var textRaster = this.getTextLayerRasterOverlayPath();",
+		"    var textRaster = this.getTextLayerRasterOverlayPath();",
     "    this.overlaysEl.innerHTML='';",
     "    for(var i=0;i<arr.length;i++){",
     "      var o=arr[i];",
@@ -2078,43 +2496,78 @@ export function buildPublishJsBlock(
   "        }",
   "        self.drawLayer.appendChild(shape);",
   "      }",
-  "      if(interactiveRegion){",
-  "        var hitShape = shape.cloneNode(false);",
-  "        hitShape.classList.add('zm-draw__hit');",
-  "        hitShape.setAttribute('fill','#000');",
-  "        hitShape.setAttribute('fill-opacity','0.001');",
-  "        hitShape.setAttribute('stroke','none');",
-  "        hitShape.setAttribute('pointer-events','fill');",
-  "        hitShape.setAttribute('data-zm-region','1');",
+  "      if(interactiveRegion && self.drawHitboxesEl && bounds && bounds.w>0 && bounds.h>0){",
+  "        // HTML-Hitbox statt unsichtbarer SVG-Form:",
+  "        // - zuverlässige Pointer-Events in Publish",
+  "        // - echter <a.internal-link> für Publish-Hover-Popover",
+  "        // - Cursor funktioniert auch für unsichtbare Regionen",
+  "        var hitEl = regionLink ? document.createElement('a') : document.createElement('div');",
+  "        hitEl.className='zm-draw-hitbox';",
+  "        hitEl.style.left=bounds.minX+'px';",
+  "        hitEl.style.top=bounds.minY+'px';",
+  "        hitEl.style.width=bounds.w+'px';",
+  "        hitEl.style.height=bounds.h+'px';",
+  "        hitEl.setAttribute('data-zm-region','1');",
+  "",
+  "        if(bounds.kind==='circle'){",
+  "          hitEl.classList.add('zm-draw-hitbox--circle');",
+  "        }else if(bounds.kind==='polygon' && Array.isArray(bounds.pts) && bounds.pts.length){",
+  "          var clipPoints=[];",
+  "          for(var cp=0;cp<bounds.pts.length;cp++){",
+  "            var point=bounds.pts[cp];",
+  "            var px=((point.x-bounds.minX)/bounds.w)*100;",
+  "            var py=((point.y-bounds.minY)/bounds.h)*100;",
+  "            clipPoints.push(px+'% '+py+'%');",
+  "          }",
+  "          hitEl.style.clipPath='polygon('+clipPoints.join(', ')+')';",
+  "        }",
+  "",
   "        if(regionLink){",
-  "          hitShape.classList.add('zm-draw__hit--link');",
-  "          hitShape.setAttribute('data-zm-region-link', normalizeInternalLinkTarget(regionLink));",
+  "          var target=normalizeInternalLinkTarget(regionLink);",
+  "          hitEl.classList.add('zm-draw-hitbox--link');",
+  "          hitEl.setAttribute('data-zm-region-link', target);",
+  "          hitEl.href=resolveNoteHref(regionLink);",
+  "",
+  "          // Obsidian Publish erkennt Hover-Popover an echten",
+  "          // <a class=\"internal-link\" data-href=\"…\">-Elementen.",
   "          if(regionHoverPreview !== false){",
-  "            hitShape.classList.add('internal-link');",
-  "            hitShape.setAttribute('data-href', normalizeInternalLinkTarget(regionLink));",
+  "            hitEl.classList.add('internal-link');",
+  "            hitEl.setAttribute('data-href', target);",
   "          }",
   "        }",
+  "",
   "        if(regionTooltip){",
-  "          hitShape.setAttribute('data-zm-region-tooltip', regionTooltip);",
+  "          hitEl.setAttribute('data-zm-region-tooltip', regionTooltip);",
   "        }",
-  "        (function(hitEl, regionLinkCur, regionTooltipCur, regionHoverPreviewCur){",
-  "          hitEl.addEventListener('mouseenter', function(ev){",
+  "",
+  "        (function(hit, regionLinkCur, regionTooltipCur){",
+  "          hit.addEventListener('mouseenter', function(ev){",
   "            if(regionTooltipCur) showRegionTooltip(ev.clientX, ev.clientY, regionTooltipCur);",
   "          });",
-  "          hitEl.addEventListener('mousemove', function(ev){",
-  "            if(self.tooltip && self.tooltip.classList.contains('zm-tooltip-visible')) positionRegionTooltip(ev.clientX, ev.clientY);",
+  "          hit.addEventListener('mousemove', function(ev){",
+  "            if(self.tooltip && self.tooltip.classList.contains('zm-tooltip-visible')){",
+  "              positionRegionTooltip(ev.clientX, ev.clientY);",
+  "            }",
   "          });",
-  "          hitEl.addEventListener('mouseleave', function(){",
+  "          hit.addEventListener('mouseleave', function(){",
   "            hideRegionTooltipSoon();",
   "          });",
+  "",
   "          if(regionLinkCur){",
-  "            hitEl.addEventListener('click', function(ev){",
+  "            // Mittelklick nicht vom Browser als Standard-Linknavigation",
+  "            // behandeln lassen; unsere auxclick-Logik öffnet gezielt einen Tab.",
+  "            hit.addEventListener('mousedown', function(ev){",
+  "              if(ev.button!==1) return;",
+  "              ev.preventDefault();",
+  "              ev.stopPropagation();",
+  "            });",
+  "            hit.addEventListener('click', function(ev){",
   "              ev.preventDefault();",
   "              ev.stopPropagation();",
   "              hideRegionTooltipSoon(0);",
   "              openRegionLink(regionLinkCur,false);",
   "            });",
-  "            hitEl.addEventListener('auxclick', function(ev){",
+  "            hit.addEventListener('auxclick', function(ev){",
   "              if(ev.button!==1) return;",
   "              ev.preventDefault();",
   "              ev.stopPropagation();",
@@ -2122,14 +2575,16 @@ export function buildPublishJsBlock(
   "              openRegionLink(regionLinkCur,true);",
   "            });",
   "          }",
-  "          hitEl.addEventListener('contextmenu', function(ev){",
+  "",
+  "          hit.addEventListener('contextmenu', function(ev){",
   "            ev.preventDefault();",
   "            ev.stopPropagation();",
   "            hideRegionTooltipSoon(0);",
   "            self.openContextMenu(ev.clientX, ev.clientY);",
   "          });",
-  "        })(hitShape, regionLink, regionTooltip, regionHoverPreview);",
-  "        self.drawLayer.appendChild(hitShape);",
+  "        })(hitEl, regionLink, regionTooltip);",
+  "",
+  "        self.drawHitboxesEl.appendChild(hitEl);",
   "      }",
   "    }",
   "  };",
@@ -2277,11 +2732,11 @@ export function buildPublishJsBlock(
     "    return { x: clamp(wx/this.imgW,0,1), y: clamp(wy/this.imgH,0,1) };",
     "  };",
     "  PublishMap.prototype.addMeasurePointFromEvent=function(e){",
-    "    this.measurePts.push(this.clientToWorldNorm(e.clientX,e.clientY));",
+    "    this.measurePts.push(this.snapMeasurePointToGrid(this.clientToWorldNorm(e.clientX,e.clientY)));",
     "    this.renderMeasure();",
     "  };",
     "  PublishMap.prototype.updateMeasurePreviewFromEvent=function(e){",
-    "    this.measurePreview=this.clientToWorldNorm(e.clientX,e.clientY);",
+    "    this.measurePreview=this.snapMeasurePointToGrid(this.clientToWorldNorm(e.clientX,e.clientY));",
     "    this.renderMeasure();",
     "  };",
     "  PublishMap.prototype.clearMeasure=function(){ this.measurePts=[]; this.measurePreview=null; this.renderMeasure(); };",
@@ -2467,11 +2922,21 @@ export function buildPublishJsBlock(
     "    var ptsCount=this.measurePts.length + ((this.measuring && this.measurePreview)?1:0);",
     "    if(this.measuring || ptsCount>=2){",
     "      var px=this.computeMeasurePixels(true);",
+		"      var hex=this.computeHexMeasureSegments(true);",
     "      var mpp=this.getMetersPerPixel();",
     "      var meas=this.data && this.data.measurement ? this.data.measurement : null;",
     "      var unit=meas && meas.displayUnit ? String(meas.displayUnit) : 'km';",
     "      var lines=[];",
-    "      if(px==null){",
+    "      if(hex){",
+    "        var totalHexes=0;",
+    "        for(var hi=0;hi<hex.hexes.length;hi++) totalHexes+=hex.hexes[hi];",
+    "        lines.push('Distance: '+this.formatHexMeasureDistance(hex.grid,totalHexes));",
+    "        var hexMeters=this.hexMeasureDistanceToMeters(hex.grid,totalHexes);",
+    "        if(hexMeters!=null){",
+    "          var hexTravel=this.computeTravelTimeLines(hexMeters);",
+    "          for(var ht=0;ht<hexTravel.length;ht++) lines.push(hexTravel[ht]);",
+    "        }",
+    "      }else if(px==null){",
     "        lines.push('Distance: (none)');",
     "      }else if(unit==='custom'){",
     "        lines.push('Distance: '+this.formatCustomDistanceFromPixels(px));",
@@ -2496,6 +2961,8 @@ export function buildPublishJsBlock(
     "    this.measureSvg.setAttribute('height', String(this.imgH));",
     "    var pts=this.measurePts.slice();",
     "    if(this.measuring && this.measurePreview) pts.push(this.measurePreview);",
+    "    var hexGrid=this.getActiveHexMeasureGrid();",
+    "    if(hexGrid && pts.length>1){ /* point positions are already snapped to hex centers */ }",
     "    var d='';",
     "    for(var i=0;i<pts.length;i++){",
     "      var p=pts[i];",
@@ -2611,6 +3078,28 @@ export function buildPublishJsBlock(
     "      { label: 'Unit', children: unitItems },",
     "      (travelItems.length ? { label:'Travel time', children: travelItems } : null)",
     "    ].filter(Boolean)});",
+    "    var grids=(self.data && Array.isArray(self.data.grids)) ? self.data.grids : [];",
+    "    if(grids.length){",
+    "      var gridItems=[];",
+    "      var hexItems=[{ label:'Off (pixel distance)', checked:!meas.gridId, action:function(){ delete meas.gridId; self.renderMeasure(); } }];",
+    "      for(var gi=0;gi<grids.length;gi++){",
+    "        (function(grid){",
+    "          var label=String(grid.name||'Grid');",
+    "          gridItems.push({ label:label, checked:grid.visible!==false, action:function(){ grid.visible=(grid.visible===false); self.renderGrids(); } });",
+    "          if(grid.shape==='hex' && grid.measureHexDistanceEnabled===true && (!grid.boundBase || String(grid.boundBase).trim()===String(self.getActiveBasePath()||'').trim())){",
+    "            hexItems.push({",
+    "              label:label+': '+numOr(grid.measureHexDistance,1)+' '+String(grid.measureHexUnit||'mi')+' / hex',",
+    "              checked:meas.gridId===grid.id,",
+    "              action:function(){ meas.gridId=grid.id; self.renderMeasure(); }",
+    "            });",
+    "          }",
+    "        })(grids[gi]);",
+    "      }",
+    "      gridItems.push({ type:'separator' });",
+    "      gridItems.push({ label:'Hex grid measurement', children:hexItems });",
+    "      items.push({ label:'Grid', children:gridItems });",
+    "    }",
+    "",
     "    items.push({ type:'separator' });",
     "    items.push({ label:'Fit to window', action:function(){ self.fitToView(); self.renderMarkers(); self.renderCanvas(); } });",
     "    items.push({ label:'Zoom +', action:function(){ self.zoomAt(clientX,clientY,1.2); } });",
@@ -2796,9 +3285,8 @@ export function buildPublishJsBlock(
     "  }",
     "",
     "  function normalizeInternalLinkTarget(path){",
-    "    var p=String(path||'').trim();",
+    "    var p=parseInternalLink(path).target;",
     "    if(!p) return '';",
-    "    p=stripWikiBrackets(p);",
     "    p=p.split('#')[0].split('?')[0];",
     "    p=p.replace(/\\\\/g,'/');",
     "    p=p.replace(/^\\/+/, '');",
@@ -3127,7 +3615,7 @@ export function buildPublishJsBlock(
     "  }",
     "  function scanAll(){",
     "    applyNavHiding();",
-	"    applyHoverPopoverSizing();",
+		"    applyHoverPopoverSizing();",
     "    scan();",
     "  }",
     "  function schedule(){ if(STATE.raf) return; STATE.raf=requestAnimationFrame(function(){ STATE.raf=0; scanAll(); }); }",

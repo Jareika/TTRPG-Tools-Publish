@@ -162,6 +162,10 @@ function basePathsFromZoommapScan(image: string, imageBases: string[]): string[]
 type LibraryLinkIndex = {
   iconDefaultLinks: Map<string, string>;
   swapPresets: Map<string, { frameLinks: string[]; frameIconKeys: string[] }>;
+  textPinPresets: Map<
+    string,
+    { stateLinks: Map<string, string>; firstStateLink?: string }
+  >;
 };
 
 type Ymd = { y: number; m: number; d: number };
@@ -1705,10 +1709,11 @@ export default class TtrpgToolsPublishPlugin extends Plugin {
   private async buildLibraryLinkIndex(libraryJsonPath: string): Promise<LibraryLinkIndex> {
     const iconDefaultLinks = new Map<string, string>();
     const swapPresets = new Map<string, { frameLinks: string[]; frameIconKeys: string[] }>();
+		const textPinPresets = new Map<string, { stateLinks: Map<string, string>; firstStateLink?: string }>();
 
     const af = this.resolveVaultFile(libraryJsonPath);
     if (!af) {
-      return { iconDefaultLinks, swapPresets };
+      return { iconDefaultLinks, swapPresets, textPinPresets };
     }
 
     try {
@@ -1758,9 +1763,49 @@ export default class TtrpgToolsPublishPlugin extends Plugin {
             prev.frameIconKeys.push(...frameIconKeys);
           }
         }
+
+        const textPinsRaw = include.textPins;
+        const textPins = Array.isArray(textPinsRaw) ? textPinsRaw : [];
+
+        for (const rawPreset of textPins) {
+          if (!isRecord(rawPreset)) continue;
+
+          const presetId = rawPreset.id;
+          if (typeof presetId !== "string" || !presetId.trim()) continue;
+
+          const stateLinks = new Map<string, string>();
+          let firstStateLink: string | undefined;
+
+          const statesRaw = rawPreset.states;
+          const states = Array.isArray(statesRaw) ? statesRaw : [];
+
+          for (const rawState of states) {
+            if (!isRecord(rawState)) continue;
+
+            const stateId = rawState.id;
+            const link = rawState.link;
+
+            if (
+              typeof stateId !== "string" ||
+              !stateId.trim() ||
+              typeof link !== "string" ||
+              !link.trim()
+            ) {
+              continue;
+            }
+
+            stateLinks.set(stateId.trim(), link.trim());
+            firstStateLink ??= link.trim();
+          }
+
+          textPinPresets.set(presetId.trim(), {
+            stateLinks,
+            firstStateLink,
+          });
+        }
       }
     } catch {
-      return { iconDefaultLinks, swapPresets };
+      return { iconDefaultLinks, swapPresets, textPinPresets };
     }
 
     for (const v of swapPresets.values()) {
@@ -1768,7 +1813,7 @@ export default class TtrpgToolsPublishPlugin extends Plugin {
       v.frameIconKeys = Array.from(new Set(v.frameIconKeys.filter(Boolean)));
     }
 
-    return { iconDefaultLinks, swapPresets };
+    return { iconDefaultLinks, swapPresets, textPinPresets };
   }
 
   private async addLinkedNotesFromMarkersJson(
@@ -1797,11 +1842,28 @@ export default class TtrpgToolsPublishPlugin extends Plugin {
     for (const mm of markers) {
       if (!mm || typeof mm !== "object") continue;
       const m = mm as Record<string, unknown>;
+			const type = m.type;
 
       const link = m.link;
       if (typeof link === "string" && link.trim()) addLink(link);
+			
+      if (type === "text" && libIndex) {
+        const presetId = m.textPinKey;
+        const stateId = m.textPinStateId;
 
-      const type = m.type;
+        if (typeof presetId === "string" && presetId.trim()) {
+          const preset = libIndex.textPinPresets.get(presetId.trim());
+          const stateLink =
+            typeof stateId === "string" && stateId.trim()
+              ? preset?.stateLinks.get(stateId.trim())
+              : undefined;
+
+          if (stateLink ?? preset?.firstStateLink) {
+            addLink(stateLink ?? preset?.firstStateLink ?? "");
+          }
+        }
+      }
+
       if (type !== "swap") {
         continue;
       }
@@ -2201,7 +2263,7 @@ export default class TtrpgToolsPublishPlugin extends Plugin {
             const angle = Math.atan2(dy, dx);
 
             ctx.save();
-            ctx.translate(ax0 + padLeft, ay0);
+            ctx.translate(ax0 + padLeft, ay0 + (Number(style.baselineOffset) || 0));
             if (Math.abs(angle) > 1e-6) ctx.rotate(angle);
             drawTextWithLetterSpacing(ctx, txt, 0, 0, letterSpacing);
             ctx.restore();

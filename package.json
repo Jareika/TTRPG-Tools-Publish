@@ -1,12 +1,13 @@
 {
   "name": "ttrpg-tools-publish",
-  "version": "1.1.7",
+  "version": "1.2.0",
   "private": true,
   "license": "MIT",
   "scripts": {
     "build": "node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs watch",
-	"typecheck": "tsc --noEmit",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix"
   },
@@ -24,6 +25,6 @@
     "typescript": "^5.8.3"
   },
   "allowScripts": {
-    "esbuild@0.25.5": true
+    "esbuild": true
   }
 }
